@@ -11,7 +11,6 @@ export default function Dashboard() {
     setFile(uploaded);
     setPreview(URL.createObjectURL(uploaded));
   };
-
   const handleUpload = async () => {
     if (!file) return alert("Please select an image");
 
@@ -19,10 +18,14 @@ export default function Dashboard() {
     formData.append("image", file);
 
     try {
+      const token = localStorage.getItem("token");
       const res = await axios.post("http://localhost:5000/api/ai/predict", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: { 
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${token}`
+        },
       });
-      setResult(res.data.prediction);
+      setResult(res.data.condition || "Analysis completed");
     } catch (err) {
       setResult("Error analyzing image");
     }
